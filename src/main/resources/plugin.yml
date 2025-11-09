@@ -8,7 +8,7 @@ description: "Custom behavior for pressure plates with configurable logic."
 commands:
   selectiveplates:
     description: "SelectivePlates main command"
-    usage: "/selectiveplates <reload|status>"
+    usage: "/selectiveplates <reload|status|status full|full>"
     permission: selectiveplates.reload
     aliases: [sp, spl]
 
