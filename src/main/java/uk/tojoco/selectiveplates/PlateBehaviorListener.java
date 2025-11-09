@@ -30,15 +30,15 @@ public class PlateBehaviorListener implements Listener {
 
         PlateType plateType = PlateType.fromMaterial(material);
         if (plateType == null) {
-            return; // Not a plate we care about
+            return; // Not a plate we manage
         }
 
         PlateConfig cfg = plugin.getPlateConfig(plateType);
         if (cfg == null || !cfg.isEnabled()) {
-            return; // Leave vanilla behavior
+            return; // Leave vanilla behavior untouched
         }
 
-        // Build bounding box over the plate surface
+        // Build bounding box over plate surface
         double x = block.getX();
         double y = block.getY();
         double z = block.getZ();
@@ -54,6 +54,7 @@ public class PlateBehaviorListener implements Listener {
 
         World world = block.getWorld();
 
+        // Category presence flags (for non-weighted plates)
         boolean foundPlayers = false;
         boolean foundHostile = false;
         boolean foundPassive = false;
@@ -64,6 +65,17 @@ public class PlateBehaviorListener implements Listener {
         boolean foundVehicles = false;
         boolean foundOtherLiving = false;
 
+        // Category counts (for weighted plates)
+        int countPlayers = 0;
+        int countHostile = 0;
+        int countPassive = 0;
+        int countVillagers = 0;
+        int countArmorStands = 0;
+        int countItems = 0;
+        int countProjectiles = 0;
+        int countVehicles = 0;
+        int countOtherLiving = 0;
+
         boolean debug = plugin.isDebugEnabled();
         boolean debugChecks = plugin.isDebugLogPlateChecks();
         boolean debugEntities = plugin.isDebugIncludeEntities();
@@ -71,33 +83,38 @@ public class PlateBehaviorListener implements Listener {
         List<String> debugEntityNames = debugEntities ? new ArrayList<>() : null;
 
         for (Entity entity : world.getNearbyEntities(box)) {
+
             // Items
             if (entity instanceof Item) {
                 foundItems = true;
+                countItems++;
                 if (debugEntities) debugEntityNames.add("Item");
                 continue;
             }
 
-            // Projectiles (arrows, snowballs, etc.)
+            // Projectiles
             if (entity instanceof Projectile) {
                 foundProjectiles = true;
+                countProjectiles++;
                 if (debugEntities) debugEntityNames.add("Projectile:" + entity.getType().name());
                 continue;
             }
 
-            // Vehicles (boats, minecarts, etc.)
+            // Vehicles
             if (entity instanceof Vehicle) {
                 foundVehicles = true;
+                countVehicles++;
                 if (debugEntities) debugEntityNames.add("Vehicle:" + entity.getType().name());
                 continue;
             }
 
-            // Living entities & armor stands
+            // Living entities (players, mobs, etc.)
             if (entity instanceof LivingEntity living) {
 
-                // Armor stand special case
+                // Armor stands
                 if (living instanceof ArmorStand) {
                     foundArmorStands = true;
+                    countArmorStands++;
                     if (debugEntities) debugEntityNames.add("ArmorStand");
                     continue;
                 }
@@ -105,64 +122,103 @@ public class PlateBehaviorListener implements Listener {
                 // Players
                 if (living instanceof Player player) {
                     foundPlayers = true;
+                    countPlayers++;
                     if (debugEntities) debugEntityNames.add("Player:" + player.getName());
                     continue;
                 }
 
-                // Villagers / traders
+                // Villager-like
                 if (living instanceof Villager || living instanceof WanderingTrader) {
                     foundVillagers = true;
+                    countVillagers++;
                     if (debugEntities) debugEntityNames.add("VillagerLike:" + living.getType().name());
                     continue;
                 }
 
-                // Hostile mobs (broadly)
+                // Hostile
                 if (isHostile(living)) {
                     foundHostile = true;
+                    countHostile++;
                     if (debugEntities) debugEntityNames.add("Hostile:" + living.getType().name());
                     continue;
                 }
 
-                // Passive mobs (animals, ambient, water, golems etc.)
+                // Passive
                 if (isPassive(living)) {
                     foundPassive = true;
+                    countPassive++;
                     if (debugEntities) debugEntityNames.add("Passive:" + living.getType().name());
                     continue;
                 }
 
-                // Anything else living that didn't match above categories
+                // Other living entities
                 foundOtherLiving = true;
+                countOtherLiving++;
                 if (debugEntities) debugEntityNames.add("OtherLiving:" + living.getType().name());
             }
         }
 
-        boolean shouldPower = false;
+        int desiredPower;
 
-        if (cfg.isPlayers() && foundPlayers) shouldPower = true;
-        if (cfg.isHostileMobs() && foundHostile) shouldPower = true;
-        if (cfg.isPassiveMobs() && foundPassive) shouldPower = true;
-        if (cfg.isVillagers() && foundVillagers) shouldPower = true;
-        if (cfg.isArmorStands() && foundArmorStands) shouldPower = true;
-        if (cfg.isItems() && foundItems) shouldPower = true;
-        if (cfg.isProjectiles() && foundProjectiles) shouldPower = true;
-        if (cfg.isVehicles() && foundVehicles) shouldPower = true;
-        if (cfg.isOtherLiving() && foundOtherLiving) shouldPower = true;
+        // Weighted plates: keep analog, filtered by allowed categories
+        if (plateType == PlateType.LIGHT_WEIGHTED || plateType == PlateType.HEAVY_WEIGHTED) {
+            int totalAllowed = 0;
 
-        int desiredPower = shouldPower ? 15 : 0;
+            if (cfg.isPlayers()) totalAllowed += countPlayers;
+            if (cfg.isHostileMobs()) totalAllowed += countHostile;
+            if (cfg.isPassiveMobs()) totalAllowed += countPassive;
+            if (cfg.isVillagers()) totalAllowed += countVillagers;
+            if (cfg.isArmorStands()) totalAllowed += countArmorStands;
+            if (cfg.isItems()) totalAllowed += countItems;
+            if (cfg.isProjectiles()) totalAllowed += countProjectiles;
+            if (cfg.isVehicles()) totalAllowed += countVehicles;
+            if (cfg.isOtherLiving()) totalAllowed += countOtherLiving;
+
+            if (plateType == PlateType.LIGHT_WEIGHTED) {
+                // Vanilla-style: 1 entity = 1 strength, capped at 15
+                desiredPower = Math.min(15, totalAllowed);
+            } else {
+                // Heavy weighted: vanilla scales more slowly.
+                // Here: 10 entities per 1 strength (capped 15).
+                // Adjust if you ever want to mimic exact Mojang formula differently.
+                int strength = (int) Math.ceil(totalAllowed / 10.0);
+                desiredPower = Math.max(0, Math.min(15, strength));
+            }
+
+        } else {
+            // Non-weighted plates: simple boolean logic
+            boolean shouldPower = false;
+
+            if (cfg.isPlayers() && foundPlayers) shouldPower = true;
+            if (cfg.isHostileMobs() && foundHostile) shouldPower = true;
+            if (cfg.isPassiveMobs() && foundPassive) shouldPower = true;
+            if (cfg.isVillagers() && foundVillagers) shouldPower = true;
+            if (cfg.isArmorStands() && foundArmorStands) shouldPower = true;
+            if (cfg.isItems() && foundItems) shouldPower = true;
+            if (cfg.isProjectiles() && foundProjectiles) shouldPower = true;
+            if (cfg.isVehicles() && foundVehicles) shouldPower = true;
+            if (cfg.isOtherLiving() && foundOtherLiving) shouldPower = true;
+
+            desiredPower = shouldPower ? 15 : 0;
+        }
 
         if (event.getNewCurrent() != desiredPower) {
             if (debug && debugChecks) {
                 logger.info("[SelectivePlates] Plate " + plateType.getConfigKey() + " at " +
                         block.getX() + "," + block.getY() + "," + block.getZ() +
-                        " (" + material + ") " +
-                        "changed from " + event.getNewCurrent() + " to " + desiredPower + ".");
+                        " (" + material + ") changed from " +
+                        event.getNewCurrent() + " to " + desiredPower + ".");
+
                 if (debugEntities && debugEntityNames != null && !debugEntityNames.isEmpty()) {
                     logger.info("[SelectivePlates]   Entities: " + String.join(", ", debugEntityNames));
                 }
             }
+
             event.setNewCurrent(desiredPower);
-        } else if (debug && debugChecks && shouldPower && debugEntities
+
+        } else if (debug && debugChecks && desiredPower > 0 && debugEntities
                 && debugEntityNames != null && !debugEntityNames.isEmpty()) {
+
             logger.info("[SelectivePlates] Plate " + plateType.getConfigKey() + " at " +
                     block.getX() + "," + block.getY() + "," + block.getZ() +
                     " remains at " + desiredPower +
@@ -171,7 +227,6 @@ public class PlateBehaviorListener implements Listener {
     }
 
     private boolean isHostile(LivingEntity e) {
-        // Covers most hostile mobs via Monster + a few extras
         return e instanceof Monster
                 || e instanceof Slime
                 || e instanceof MagmaCube
@@ -183,7 +238,6 @@ public class PlateBehaviorListener implements Listener {
     }
 
     private boolean isPassive(LivingEntity e) {
-        // Broad stroke: animals, ambient, water creatures, golems, allay, etc.
         return e instanceof Animals
                 || e instanceof Allay
                 || e instanceof Golem
