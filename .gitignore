@@ -1,0 +1,28 @@
+# Gradle
+.gradle/
+build/
+
+# If you ever use /bin for scripts etc, keep this if you want:
+# bin/
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# VS Code
+.vscode/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Dependency caches
+**/libs/
+!build/bin/

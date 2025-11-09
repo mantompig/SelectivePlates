@@ -1,0 +1,22 @@
+# SelectivePlates Configuration
+
+# Enable or disable custom behavior per plate type.
+plates:
+  # If true, stone pressure plates only trigger from non-player living entities (mobs/NPCs).
+  stone_only_mobs: true
+
+  # If true, polished blackstone pressure plates only trigger from players.
+  polished_blackstone_only_players: true
+
+# If true, armor stands are completely ignored for all checks.
+ignore_armor_stands: true
+
+debug:
+  # Master toggle for debug logging.
+  enabled: false
+
+  # If true, logs every time our logic runs for a plate with info about what was detected.
+  log_plate_checks: false
+
+  # If true, includes the list of entities detected on the plate in debug messages.
+  include_entities: false

@@ -1,0 +1,6 @@
+name: SelectivePlates
+main: uk.tojoco.selectiveplates.SelectivePlatesPlugin
+version: 1.0.0
+api-version: 1.21
+author: Tom Corby
+description: "Let's you customise activation of pressure plates for more variety"
