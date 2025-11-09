@@ -17,8 +17,7 @@ repositories {
 }
 
 dependencies {
-    // Paper 1.21.10 API for compile-time only
-    compileOnly("io.papermc.paper:paper-api:1.21.10-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:1.19.4-R0.1-SNAPSHOT")
 }
 
 tasks.withType<JavaCompile> {
