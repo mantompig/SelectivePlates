@@ -8,11 +8,11 @@ description: "Custom behavior for pressure plates with configurable logic."
 commands:
   selectiveplates:
     description: "SelectivePlates main command"
-    usage: "/selectiveplates reload"
+    usage: "/selectiveplates <reload|status>"
     permission: selectiveplates.reload
     aliases: [sp, spl]
 
 permissions:
   selectiveplates.reload:
-    description: "Allows reloading the SelectivePlates configuration."
+    description: "Allows reloading the SelectivePlates configuration and viewing status."
     default: op
