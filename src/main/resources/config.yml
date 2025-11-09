@@ -1,22 +1,77 @@
-# SelectivePlates Configuration
+# SelectivePlates - per-plate configurable behavior
+#
+# For each plate group:
+#   enabled: true/false  -> whether this plugin overrides that plate's behavior.
+#   Each category below: true/false -> whether entities in that category can power it.
+#
+# If enabled is false, that plate type behaves vanilla.
 
-# Enable or disable custom behavior per plate type.
 plates:
-  # If true, stone pressure plates only trigger from non-player living entities (mobs/NPCs).
-  stone_only_mobs: true
+  wooden:
+    enabled: false
+    players: true
+    hostile_mobs: true
+    passive_mobs: true
+    villagers: true
+    armor_stands: true
+    items: true
+    projectiles: true
+    vehicles: true
+    other_living: true
 
-  # If true, polished blackstone pressure plates only trigger from players.
-  polished_blackstone_only_players: true
+  stone:
+    enabled: true
+    # Example: stone = "mob-only" style
+    players: false
+    hostile_mobs: true
+    passive_mobs: true
+    villagers: true
+    armor_stands: false
+    items: false
+    projectiles: false
+    vehicles: false
+    other_living: true
 
-# If true, armor stands are completely ignored for all checks.
-ignore_armor_stands: true
+  polished_blackstone:
+    enabled: true
+    # Example: polished blackstone = "players-only"
+    players: true
+    hostile_mobs: false
+    passive_mobs: false
+    villagers: false
+    armor_stands: false
+    items: false
+    projectiles: false
+    vehicles: false
+    other_living: false
+
+  light_weighted:
+    enabled: false
+    players: true
+    hostile_mobs: true
+    passive_mobs: true
+    villagers: true
+    armor_stands: true
+    items: true
+    projectiles: true
+    vehicles: true
+    other_living: true
+
+  heavy_weighted:
+    enabled: false
+    players: true
+    hostile_mobs: true
+    passive_mobs: true
+    villagers: true
+    armor_stands: true
+    items: true
+    projectiles: true
+    vehicles: true
+    other_living: true
 
 debug:
-  # Master toggle for debug logging.
   enabled: false
-
-  # If true, logs every time our logic runs for a plate with info about what was detected.
+  # Log whenever we change or enforce a plate's power.
   log_plate_checks: false
-
-  # If true, includes the list of entities detected on the plate in debug messages.
+  # Include a list of entities seen on the plate.
   include_entities: false
