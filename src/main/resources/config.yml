@@ -1,13 +1,18 @@
 # SelectivePlates - per-plate configurable behavior
 #
-# For each plate group:
-#   enabled: true/false  -> whether this plugin overrides that plate's behavior.
-#   Each category below: true/false -> whether entities in that category can power it.
+# IMPORTANT:
+#   By default, ALL plate groups have enabled: false
+#   => The plugin DOES NOT change vanilla behavior out of the box.
 #
-# If enabled is false, that plate type behaves vanilla.
+# When you set enabled: true for a plate group, the flags below
+# define which entity categories are allowed to power that plate.
+#
+# Note: For weighted plates, enabling this plugin will turn them
+# into simple ON/OFF plates based on these flags (not analog).
 
 plates:
   wooden:
+    # Vanilla: triggered by players, mobs, items, arrows, etc.
     enabled: false
     players: true
     hostile_mobs: true
@@ -20,32 +25,35 @@ plates:
     other_living: true
 
   stone:
-    enabled: true
-    # Example: stone = "mob-only" style
-    players: false
+    # Vanilla: triggered by players + most mobs (not items/projectiles).
+    enabled: false
+    players: true
     hostile_mobs: true
     passive_mobs: true
     villagers: true
-    armor_stands: false
+    armor_stands: true
     items: false
     projectiles: false
     vehicles: false
     other_living: true
 
   polished_blackstone:
-    enabled: true
-    # Example: polished blackstone = "players-only"
+    # Vanilla: same behavior as stone pressure plate.
+    enabled: false
     players: true
-    hostile_mobs: false
-    passive_mobs: false
-    villagers: false
-    armor_stands: false
+    hostile_mobs: true
+    passive_mobs: true
+    villagers: true
+    armor_stands: true
     items: false
     projectiles: false
     vehicles: false
-    other_living: false
+    other_living: true
 
   light_weighted:
+    # Vanilla: counts all entities/items in range (analog output).
+    # If you enable this, SelectivePlates will use simple 0/15
+    # logic based on these flags instead of vanilla analog behavior.
     enabled: false
     players: true
     hostile_mobs: true
@@ -58,6 +66,8 @@ plates:
     other_living: true
 
   heavy_weighted:
+    # Vanilla: same as light weighted, different scaling.
+    # Enabling will also switch to 0/15 logic.
     enabled: false
     players: true
     hostile_mobs: true
@@ -71,7 +81,5 @@ plates:
 
 debug:
   enabled: false
-  # Log whenever we change or enforce a plate's power.
   log_plate_checks: false
-  # Include a list of entities seen on the plate.
   include_entities: false
