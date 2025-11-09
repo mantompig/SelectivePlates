@@ -1,5 +1,8 @@
 package uk.tojoco.selectiveplates;
 
+import org.bukkit.ChatColor;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class SelectivePlatesPlugin extends JavaPlugin {
@@ -26,7 +29,7 @@ public class SelectivePlatesPlugin extends JavaPlugin {
         return instance;
     }
 
-    // Convenience getters so the listener code stays readable
+    // === Config helpers ===
 
     public boolean stoneOnlyMobsEnabled() {
         return getConfig().getBoolean("plates.stone_only_mobs", true);
@@ -50,5 +53,33 @@ public class SelectivePlatesPlugin extends JavaPlugin {
 
     public boolean debugIncludeEntities() {
         return getConfig().getBoolean("debug.include_entities", false);
+    }
+
+    // === Command handling ===
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        // We only have one main command: /selectiveplates (aliases: /sp, /spl)
+        if (!command.getName().equalsIgnoreCase("selectiveplates")) {
+            return false;
+        }
+
+        if (args.length == 0 || !args[0].equalsIgnoreCase("reload")) {
+            sender.sendMessage(ChatColor.YELLOW + "[SelectivePlates] Usage: /" + label + " reload");
+            return true;
+        }
+
+        if (!sender.hasPermission("selectiveplates.reload")) {
+            sender.sendMessage(ChatColor.RED + "[SelectivePlates] You do not have permission to do that.");
+            return true;
+        }
+
+        // Reload the config from disk
+        reloadConfig();
+
+        sender.sendMessage(ChatColor.GREEN + "[SelectivePlates] Configuration reloaded.");
+        getLogger().info("Configuration reloaded by " + sender.getName());
+
+        return true;
     }
 }

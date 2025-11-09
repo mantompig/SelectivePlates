@@ -3,4 +3,16 @@ main: uk.tojoco.selectiveplates.SelectivePlatesPlugin
 version: 1.0.0
 api-version: 1.21
 author: Tom Corby
-description: "Let's you customise activation of pressure plates for more variety"
+description: "Custom behavior for pressure plates with configurable logic."
+
+commands:
+  selectiveplates:
+    description: "SelectivePlates main command"
+    usage: "/selectiveplates reload"
+    permission: selectiveplates.reload
+    aliases: [sp, spl]
+
+permissions:
+  selectiveplates.reload:
+    description: "Allows reloading the SelectivePlates configuration."
+    default: op
